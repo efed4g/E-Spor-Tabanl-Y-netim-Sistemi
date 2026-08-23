@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Spor Turnuva Yönetim Sistemi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="container">
+        <!-- FLASHLAR (BİLDİRİMLER) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-alerts">
+                    {% for cat, msg in messages %}
+                        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- ÜST MENÜ (HEADER) -->
+        <header class="header">
+            <a href="/" class="brand">
+                <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="6" width="20" height="12" rx="6"></rect>
+                    <path d="M6 12h4m-2-2v4"></path>
+                    <line x1="15" y1="11" x2="15.01" y2="11"></line>
+                    <line x1="18" y1="13" x2="18.01" y2="13"></line>
+                </svg>
+                <span class="brand-title">E-SPOR TURNUVA YÖNETİM SİSTEMİ</span>
+            </a>
+
+            <div class="auth-buttons">
+                <button onclick="openModal('bracketModal')" class="btn-cyan-outline" style="border-color: #38bdf8; color: #38bdf8;">🏆 Turnuva Ağacı</button>
+                {% if session.get('user_id') %}
+                    {% if session.get('role') == 'admin' %}
+                        <button onclick="openModal('adminModal')" class="btn-cyan-fill">YÖNETİM PANELİ</button>
+                    {% endif %}
+                    <span style="color: var(--text-muted); font-size: 0.85rem;">| {{ session.get('username') }} ({{ session.get('role')|upper }})</span>
+                    <a href="{{ url_for('logout') }}" class="btn-cyan-outline" style="border-color: var(--danger-red); color: var(--danger-red);">Çıkış</a>
+                {% else %}
+                    <button onclick="openModal('registerModal')" class="btn-cyan-outline">Üye Ol</button>
+                    <button onclick="openModal('loginModal')" class="btn-cyan-outline">Giriş Yap</button>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="header-divider"></div>
+
+        <!-- HERO SLIDER BANNER (OTOMATİK SLAYT CAROUSEL) -->
+        <div class="hero-container">
+            <img id="hero-img" src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80" alt="Esports Tournament" class="hero-bg">
+            <div class="hero-overlay">
+                <h1 id="hero-title" class="hero-title">DOTA ULUSLARARASI E-SPOR TURNUVASI</h1>
+                <div id="hero-date" class="hero-date">25-30 Aralık</div>
+                <div>
+                    <button onclick="scrollToSection('tournaments-section')" class="btn-cyan-fill">Detayları Görüntüle</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="carousel-dots">
+            <span class="dot active" onclick="setSlide(0)"></span>
+            <span class="dot" onclick="setSlide(1)"></span>
+            <span class="dot" onclick="setSlide(2)"></span>
+        </div>
+
+        <!-- HAFTANIN MVP OYUNCUSU VE LİDER TAKIM WIDGETS -->
+        <div class="side-widgets">
+            <div class="widget-card">
+                <div class="widget-icon">👑</div>
+                <div class="widget-info">
+                    <h4>Haftanın MVP Oyuncusu</h4>
+                    <p><strong style="color: var(--cyan-main);">"s1mple"</strong> - 1.45 K/D Oranı (28/12/5)</p>
+                </div>
+            </div>
+            <div class="widget-card">
+                <div class="widget-icon">🛡️</div>
+                <div class="widget-info">
+                    <h4>Turnuva Lideri Takım</h4>
+                    <p><strong style="color: var(--cyan-main);">Natus Vincere</strong> - 5 Galibiyet 0 Mağlubiyet</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TURNUVALAR BÖLÜMÜ -->
+        <div id="tournaments-section" style="margin-bottom: 20px;">
+            <div class="section-title">
+                <span>Turnuvalar</span>
+                <span style="font-size: 0.8rem; color: var(--text-muted); cursor: pointer;" onclick="openModal('bracketModal')">Turnuva Eleme Ağacını Gör ➔</span>
+            </div>
+            <div class="cards-grid">
+                {% for t in tournaments[:3] %}
+                <div class="neon-card">
+                    {% if 'DOTA' in t.name|upper %}
+                        <span class="card-badge badge-dota">DOTA 2</span>
+                    {% elif 'VALORANT' in t.name|upper %}
+                        <span class="card-badge badge-valorant">VALORANT</span>
+                    {% else %}
+                        <span class="card-badge badge-cs">CS2</span>
+                    {% endif %}
+                    <h3 class="card-title">{{ t.name }}</h3>
+                    <p class="card-desc">Format: {{ t.type|upper }} • Katılan Takımlar & Eşleşmeler Aktif</p>
+                </div>
+                {% else %}
+                <div class="neon-card"><span class="card-badge badge-dota">DOTA 2</span><h3 class="card-title">Dota 2 Showdown</h3></div>
+                <div class="neon-card"><span class="card-badge badge-valorant">VALORANT</span><h3 class="card-title">Valorant Masters</h3></div>
+                <div class="neon-card"><span class="card-badge badge-cs">CS2</span><h3 class="card-title">CS2 Champions Cup</h3></div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- DUYURULAR BÖLÜMÜ -->
+        <div id="announcements-section" style="margin-bottom: 20px;">
+            <div class="section-title">Duyurular</div>
+            <div class="cards-grid">
+                {% for a in announcements[:3] %}
+                <div class="neon-card">
+                    {% if 'VALORANT' in a.title|upper %}
+                        <span class="card-badge badge-valorant">{{ a.date_info }}</span>
+                    {% elif 'CS2' in a.title|upper %}
+                        <span class="card-badge badge-cs">{{ a.date_info }}</span>
+                    {% else %}
+                        <span class="card-badge badge-lol">{{ a.date_info }}</span>
+                    {% endif %}
+                    <h3 class="card-title">{{ a.title }}</h3>
+                    <p class="card-desc">{{ a.content }}</p>
+                </div>
+                {% else %}
+                <div class="neon-card"><span class="card-badge badge-valorant">20-25 Aralık</span><h3 class="card-title">VCT Stage 1</h3></div>
+                <div class="neon-card"><span class="card-badge badge-cs">28 Aralık</span><h3 class="card-title">CS2 Major Elemeleri</h3></div>
+                <div class="neon-card"><span class="card-badge badge-lol">5-10 Ocak</span><h3 class="card-title">LoL Sezon Finali</h3></div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- CANLI MAÇLAR PANELİ VE HARİTA SKORU (BO3 / BO5) -->
+        <div class="live-scores-section">
+            <div class="section-title" style="margin-bottom: 6px;">
+                <span><span class="live-badge"></span> CANLI MAÇLAR VE ANLIK SKORLAR</span>
+                <span style="font-size: 0.75rem; color: var(--cyan-main);">CANLI GÜNCELLEME AKTİF (5s)</span>
+            </div>
+            <div id="live-matches-container">
+                <p style="color: var(--text-muted); text-align: center; padding: 6px; font-size: 0.85rem;">Canlı skorlar yükleniyor...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TURNUVA ELEME AĞACI (BRACKET) MODAL -->
+    <div id="bracketModal" class="modal-overlay">
+        <div class="modal-box" style="max-width: 750px;">
+            <div class="modal-header">
+                <h3 class="modal-title">🏆 Turnuva Eleme Ağacı (Bracket View)</h3>
+                <button onclick="closeModal('bracketModal')" class="close-btn">&times;</button>
+            </div>
+            <div class="bracket-tree">
+                <!-- YARI FİNAL -->
+                <div class="bracket-round">
+                    <h5 style="color: var(--text-muted); font-size: 0.8rem; text-align: center;">YARI FİNAL</h5>
+                    <div class="bracket-match">
+                        <div class="bracket-team bracket-winner"><span>Natus Vincere</span> <span>2</span></div>
+                        <div class="bracket-team"><span>Fnatic</span> <span>1</span></div>
+                    </div>
+                    <div class="bracket-match">
+                        <div class="bracket-team bracket-winner"><span>Team Liquid</span> <span>2</span></div>
+                        <div class="bracket-team"><span>G2 Esports</span> <span>0</span></div>
+                    </div>
+                </div>
+
+                <!-- BÜYÜK FİNAL -->
+                <div class="bracket-round">
+                    <h5 style="color: var(--cyan-main); font-size: 0.85rem; text-align: center;">BÜYÜK FİNAL</h5>
+                    <div class="bracket-match" style="border-color: var(--cyan-main); box-shadow: 0 0 12px var(--cyan-glow);">
+                        <div class="bracket-team bracket-winner"><span>Natus Vincere</span> <span>1</span></div>
+                        <div class="bracket-team"><span>Team Liquid</span> <span>0</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GİRİŞ MODAL -->
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">Giriş Yap</h3>
+                <button onclick="closeModal('loginModal')" class="close-btn">&times;</button>
+            </div>
+            <form action="{{ url_for('login') }}" method="POST">
+                <div class="form-group">
+                    <label class="form-label">Kullanıcı Adı</label>
+                    <input type="text" name="username" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Şifre</label>
+                    <input type="password" name="password" class="form-input" required>
+                </div>
+                <button type="submit" class="btn-cyan-fill" style="width: 100%; margin-top: 6px;">GİRİŞ YAP</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- KAYIT MODAL -->
+    <div id="registerModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">Üye Ol / Kayıt</h3>
+                <button onclick="closeModal('registerModal')" class="close-btn">&times;</button>
+            </div>
+            <form action="{{ url_for('register') }}" method="POST">
+                <div class="form-group">
+                    <label class="form-label">Kullanıcı Adı</label>
+                    <input type="text" name="username" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Şifre</label>
+                    <input type="password" name="password" class="form-input" required>
+                </div>
+                <button type="submit" class="btn-cyan-fill" style="width: 100%; margin-top: 6px;">KAYIT OL</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMİN YÖNETİM PANELİ MODAL -->
+    {% if session.get('user_id') and session.get('role') == 'admin' %}
+    <div id="adminModal" class="modal-overlay">
+        <div class="modal-box" style="max-width: 650px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Yönetim Kontrol Paneli</h3>
+                <button onclick="closeModal('adminModal')" class="close-btn">&times;</button>
+            </div>
+
+            <!-- TAB SEÇENEKLERİ -->
+            <div style="display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid #334155; padding-bottom: 8px;">
+                <button onclick="showTab('tab-matches')" class="btn-cyan-outline" style="font-size: 0.8rem; padding: 3px 8px;">Canlı Skor / Maçlar</button>
+                <button onclick="showTab('tab-teams')" class="btn-cyan-outline" style="font-size: 0.8rem; padding: 3px 8px;">Takım & Oyuncu</button>
+                <button onclick="showTab('tab-tournaments')" class="btn-cyan-outline" style="font-size: 0.8rem; padding: 3px 8px;">Turnuva & Duyuru</button>
+            </div>
+
+            <!-- TAB 1: MAÇ SKOR GÜNCELLEME & MAÇ PLANLAMA -->
+            <div id="tab-matches" class="admin-tab">
+                <h4 style="color: var(--cyan-main); margin-bottom: 8px; font-size: 0.95rem;">Yeni Maç Ekle</h4>
+                <form action="{{ url_for('add_match') }}" method="POST" style="margin-bottom: 16px;">
+                    <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                        <select name="tournament_id" class="form-select" required>
+                            <option value="">Turnuva Seç...</option>
+                            {% for t in tournaments %}
+                            <option value="{{ t.id }}">{{ t.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <select name="team_a" class="form-select" required>
+                            <option value="">Takım A...</option>
+                            {% for team in teams %}
+                            <option value="{{ team.id }}">{{ team.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <select name="team_b" class="form-select" required>
+                            <option value="">Takım B...</option>
+                            {% for team in teams %}
+                            <option value="{{ team.id }}">{{ team.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-cyan-fill" style="width: 100%;">MAÇI KAYDET</button>
+                </form>
+
+                <h4 style="color: var(--cyan-main); margin-bottom: 8px; font-size: 0.95rem;">Canlı Skor Yaz / Maç Bitir</h4>
+                <div style="max-height: 180px; overflow-y: auto;">
+                    {% for m in matches %}
+                    <div style="display: flex; justify-content: space-between; align-items: center; background: #03060c; padding: 6px 10px; margin-bottom: 4px; border-radius: 6px; border: 1px solid #1e293b;">
+                        <span style="font-size: 0.8rem;">{{ m.team_a_name }} vs {{ m.team_b_name }}</span>
+                        <div style="display: flex; gap: 4px; align-items: center;">
+                            <input type="number" id="sa_{{ m.id }}" value="{{ m.score_a }}" style="width: 40px;" class="form-input">
+                            <span>-</span>
+                            <input type="number" id="sb_{{ m.id }}" value="{{ m.score_b }}" style="width: 40px;" class="form-input">
+                            <button onclick="updateScore('{{ m.id }}', 0)" class="btn-cyan-outline" style="font-size: 0.7rem; padding: 2px 5px;">Güncelle</button>
+                            <button onclick="updateScore('{{ m.id }}', 1)" class="btn-cyan-fill" style="font-size: 0.7rem; padding: 2px 5px;">Bitir</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- TAB 2: TAKIM & OYUNCU -->
+            <div id="tab-teams" class="admin-tab" style="display: none;">
+                <h4 style="color: var(--cyan-main); margin-bottom: 8px; font-size: 0.95rem;">Oyuncu Ekle</h4>
+                <form action="{{ url_for('add_player') }}" method="POST" style="margin-bottom: 12px;">
+                    <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                        <input type="text" name="name" placeholder="Oyuncu Adı Soyadı" class="form-input" required>
+                        <input type="text" name="nickname" placeholder="Nickname (Rumuz)" class="form-input">
+                    </div>
+                    <button type="submit" class="btn-cyan-fill" style="width: 100%;">OYUNCU KAYDET</button>
+                </form>
+
+                <h4 style="color: var(--cyan-main); margin-bottom: 8px; font-size: 0.95rem;">Takım Ekle</h4>
+                <form action="{{ url_for('add_team') }}" method="POST">
+                    <div class="form-group">
+                        <input type="text" name="name" placeholder="Takım Adı (Örn: Natus Vincere)" class="form-input" required>
+                    </div>
+                    <button type="submit" class="btn-cyan-fill" style="width: 100%;">TAKIM KAYDET</button>
+                </form>
+            </div>
+
+            <!-- TAB 3: TURNUVA & DUYURU -->
+            <div id="tab-tournaments" class="admin-tab" style="display: none;">
+                <h4 style="color: var(--cyan-main); margin-bottom: 8px; font-size: 0.95rem;">Yeni Turnuva Oluştur</h4>
+                <form action="{{ url_for('add_tournament') }}" method="POST" style="margin-bottom: 16px;">
+                    <div class="form-group">
+                        <input type="text" name="name" placeholder="Turnuva Adı (Örn: Champions League)" class="form-input" required>
+                    </div>
+                    <button type="submit" class="btn-cyan-fill" style="width: 100%;">TURNUVA BAŞLAT</button>
+                </form>
+
+                <h4 style="color: var(--cyan-main); margin-bottom: 8px; font-size: 0.95rem;">Yeni Duyuru Ekle</h4>
+                <form action="{{ url_for('add_announcement') }}" method="POST">
+                    <div class="form-group">
+                        <input type="text" name="title" placeholder="Duyuru Başlığı" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" name="date_info" placeholder="Tarih Bilgisi (Örn: 25-30 Aralık)" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <input type="text" name="content" placeholder="Duyuru İçeriği" class="form-input" required>
+                    </div>
+                    <button type="submit" class="btn-cyan-fill" style="width: 100%;">DUYURU YAYINLA</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- JAVASCRIPT CANLI GÜNCELLEME, CAROUSEL VE MODAL MANTIĞI -->
+    <script>
+        // --- MODAL VE SEKME MANTIĞI ---
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if(el) el.classList.add('active');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if(el) el.classList.remove('active');
+        }
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+        function showTab(tabId) {
+            document.querySelectorAll('.admin-tab').forEach(el => el.style.display = 'none');
+            document.getElementById(tabId).style.display = 'block';
+        }
+
+        // --- HERO SLIDER BANNER CAROUSEL ---
+        const slides = [
+            {
+                img: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80",
+                title: "DOTA ULUSLARARASI E-SPOR TURNUVASI",
+                date: "25-30 Aralık"
+            },
+            {
+                img: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80",
+                title: "VALORANT MASTERS İSTANBUL FİNALLERİ",
+                date: "15-20 Ocak"
+            },
+            {
+                img: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=1200&q=80",
+                title: "CS2 CHAMPIONS CUP ELEMELERİ",
+                date: "5-10 Şubat"
+            }
+        ];
+        let currentSlide = 0;
+
+        function setSlide(index) {
+            currentSlide = index;
+            const heroImg = document.getElementById('hero-img');
+            const heroTitle = document.getElementById('hero-title');
+            const heroDate = document.getElementById('hero-date');
+            const dots = document.querySelectorAll('.carousel-dots .dot');
+
+            if(heroImg) {
+                heroImg.style.opacity = '0.3';
+                setTimeout(() => {
+                    heroImg.src = slides[index].img;
+                    heroTitle.textContent = slides[index].title;
+                    heroDate.textContent = slides[index].date;
+                    heroImg.style.opacity = '1';
+                }, 250);
+            }
+
+            dots.forEach((dot, i) => {
+                if (i === index) dot.classList.add('active');
+                else dot.classList.remove('active');
+            });
+        }
+
+        setInterval(() => {
+            currentSlide = (currentSlide + 1) % slides.length;
+            setSlide(currentSlide);
+        }, 4500);
+
+        // --- CANLI SKOR GÜNCELLEME ---
+        async function updateScores() {
+            try {
+                const res = await fetch('/api/scores');
+                const data = await res.json();
+                const container = document.getElementById('live-matches-container');
+                if (data.live && data.live.length > 0) {
+                    container.innerHTML = data.live.map(m => {
+                        const avatarA = m.team_a_name ? m.team_a_name.charAt(0).toUpperCase() : 'A';
+                        const avatarB = m.team_b_name ? m.team_b_name.charAt(0).toUpperCase() : 'B';
+                        return `
+                            <div>
+                                <div class="match-card">
+                                    <div class="team-name team-a">${m.team_a_name} <span class="team-badge-avatar">${avatarA}</span></div>
+                                    <div class="score-box">${m.score_a} - ${m.score_b}</div>
+                                    <div class="team-name team-b"><span class="team-badge-avatar" style="background:#38bdf8;">${avatarB}</span> ${m.team_b_name}</div>
+                                </div>
+                                <div class="map-info">BO3 (Best of 3) • Harita 1: Active • Canlı İstatistikler</div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 6px; font-size: 0.85rem;">Şu anda canlı maç bulunmuyor.</p>';
+                }
+            } catch (err) {
+                console.error("Skor çekme hatası:", err);
+            }
+        }
+
+        async function updateScore(matchId, playedStatus) {
+            const sa = document.getElementById(`sa_${matchId}`).value;
+            const sb = document.getElementById(`sb_${matchId}`).value;
+            try {
+                const res = await fetch(`/api/match/${matchId}/update`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ score_a: sa, score_b: sb, played: playedStatus })
+                });
+                const data = await res.json();
+                if(data.success) {
+                    alert('Skor başarıyla güncellendi!');
+                    updateScores();
+                }
+            } catch (err) {
+                alert('Skor güncellenirken hata oluştu.');
+            }
+        }
+
+        updateScores();
+        setInterval(updateScores, 5000);
+    </script>
+</body>
+</html>

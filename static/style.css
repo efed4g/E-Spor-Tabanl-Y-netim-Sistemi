@@ -1,0 +1,522 @@
+/* ==========================================================================
+   E-SPOR TURNUVA YÖNETİM SİSTEMİ - ANATEMA STİLLERİ (EKRANA TAM SIĞAN TASARIM)
+   Koyu Tema & Neon Siyan Vurgular (Mockup Oranları ile Kompakt Düzen)
+   ========================================================================== */
+
+:root {
+    --bg-dark: #080c14;
+    --card-bg: #03060c;
+    --cyan-main: #00e5ff;
+    --cyan-glow: rgba(0, 229, 255, 0.35);
+    --cyan-border: #00d2ec;
+    --text-white: #ffffff;
+    --text-muted: #94a3b8;
+    --danger-red: #ef4444;
+    --success-green: #22c55e;
+    --valorant-red: #ff4655;
+    --cs-orange: #f59e0b;
+    --lol-gold: #eab308;
+    --dota-red: #dc2626;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-white);
+    min-height: 100vh;
+    padding-bottom: 20px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+/* --- HEADER / ÜST MENÜ --- */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0 10px 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+
+.brand-icon {
+    width: 36px;
+    height: 36px;
+    color: var(--cyan-main);
+    filter: drop-shadow(0 0 6px var(--cyan-glow));
+}
+
+.brand-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--cyan-main);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    text-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+}
+
+.auth-buttons {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.btn-cyan-outline {
+    background: transparent;
+    color: var(--text-white);
+    border: 1.5px solid var(--cyan-main);
+    padding: 5px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.12);
+}
+
+.btn-cyan-outline:hover {
+    background: var(--cyan-main);
+    color: #000000;
+    box-shadow: 0 0 14px var(--cyan-glow);
+}
+
+.btn-cyan-fill {
+    background: var(--cyan-main);
+    color: #000000;
+    border: 1.5px solid var(--cyan-main);
+    padding: 6px 18px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 10px var(--cyan-glow);
+}
+
+.btn-cyan-fill:hover {
+    background: #00b3cc;
+    border-color: #00b3cc;
+    box-shadow: 0 0 16px var(--cyan-glow);
+}
+
+.header-divider {
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, var(--cyan-main) 50%, transparent 100%);
+    box-shadow: 0 0 10px var(--cyan-glow);
+    margin-bottom: 16px;
+}
+
+/* --- HERO SLIDER BANNER (DİNAMİK OTOMATİK CAROUSEL) --- */
+.hero-container {
+    position: relative;
+    width: 100%;
+    height: 210px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+    border: 1px solid rgba(0, 229, 255, 0.25);
+}
+
+.hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.55) contrast(1.15);
+    transition: opacity 0.6s ease-in-out;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(8, 12, 20, 0.94) 0%, rgba(8, 12, 20, 0.35) 65%, transparent 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 35px;
+    z-index: 2;
+}
+
+.hero-title {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--text-white);
+    text-transform: uppercase;
+    line-height: 1.25;
+    max-width: 480px;
+    margin-bottom: 4px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+    transition: all 0.4s ease;
+}
+
+.hero-date {
+    font-size: 0.88rem;
+    color: var(--cyan-main);
+    margin-bottom: 14px;
+    font-weight: 700;
+}
+
+.carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #334155;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.dot.active {
+    background: var(--cyan-main);
+    box-shadow: 0 0 8px var(--cyan-glow);
+    transform: scale(1.25);
+}
+
+/* --- SEKTÖR BAŞLIKLARI VE GRID KARTLAR --- */
+.section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--text-white);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .cards-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.neon-card {
+    background: var(--card-bg);
+    border: 2px solid var(--cyan-main);
+    border-radius: 12px;
+    min-height: 95px;
+    padding: 14px 16px;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.neon-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 22px rgba(0, 229, 255, 0.3);
+    border-color: #38bdf8;
+}
+
+.card-badge {
+    align-self: flex-start;
+    background: rgba(0, 229, 255, 0.12);
+    color: var(--cyan-main);
+    border: 1px solid var(--cyan-main);
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: 14px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.badge-valorant { border-color: var(--valorant-red); color: var(--valorant-red); background: rgba(255, 70, 85, 0.12); }
+.badge-cs { border-color: var(--cs-orange); color: var(--cs-orange); background: rgba(245, 158, 11, 0.12); }
+.badge-lol { border-color: var(--lol-gold); color: var(--lol-gold); background: rgba(234, 179, 8, 0.12); }
+.badge-dota { border-color: var(--dota-red); color: var(--dota-red); background: rgba(220, 38, 38, 0.12); }
+
+.card-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text-white);
+    margin-bottom: 4px;
+}
+
+.card-desc {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+
+/* --- CANLI MAÇ PANELİ (KOMPAKT MOCKUP DÜZENİ) --- */
+.live-scores-section {
+    background: #05080e;
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+}
+
+.live-badge {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: var(--danger-red);
+    border-radius: 50%;
+    margin-right: 6px;
+    box-shadow: 0 0 8px var(--danger-red);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.95); opacity: 0.8; }
+    50% { transform: scale(1.25); opacity: 1; }
+    100% { transform: scale(0.95); opacity: 0.8; }
+}
+
+.match-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0b111e;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 8px 14px;
+    margin-top: 8px;
+}
+
+.team-badge-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--cyan-main);
+    color: #000;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    margin: 0 6px;
+}
+
+.team-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.team-a { justify-content: flex-end; }
+.team-b { justify-content: flex-start; }
+
+.score-box {
+    background: var(--cyan-main);
+    color: #000;
+    font-weight: 900;
+    font-size: 1.05rem;
+    padding: 4px 14px;
+    border-radius: 4px;
+    margin: 0 10px;
+    box-shadow: 0 0 10px var(--cyan-glow);
+}
+
+.map-info {
+    font-size: 0.72rem;
+    color: var(--cyan-main);
+    text-align: center;
+    margin-top: 2px;
+}
+
+/* --- WIDGET / MVP & LEADERBOARD WIDGETS --- */
+.side-widgets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.widget-card {
+    background: #04070f;
+    border: 1.5px solid rgba(0, 229, 255, 0.25);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.widget-icon {
+    font-size: 1.8rem;
+}
+
+.widget-info h4 {
+    font-size: 0.95rem;
+    color: var(--text-white);
+    font-weight: 700;
+}
+
+.widget-info p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+/* --- TURNUVA BRACKET (ELEME AĞACI) MODAL --- */
+.bracket-tree {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 0;
+}
+
+.bracket-round {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1;
+}
+
+.bracket-match {
+    background: #03060c;
+    border: 1px solid var(--cyan-main);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+}
+
+.bracket-team {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 0;
+}
+
+.bracket-winner {
+    color: var(--cyan-main);
+    font-weight: 800;
+}
+
+/* --- ADMİN YÖNETİM MODAL / PANELİ --- */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(6px);
+    z-index: 999;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-box {
+    background: #090e18;
+    border: 2px solid var(--cyan-main);
+    border-radius: 14px;
+    width: 90%;
+    max-width: 500px;
+    padding: 24px;
+    box-shadow: 0 0 30px var(--cyan-glow);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.modal-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--cyan-main);
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+.form-group {
+    margin-bottom: 12px;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.form-input, .form-select {
+    width: 100%;
+    padding: 8px 12px;
+    background: #03060c;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 0.88rem;
+    outline: none;
+}
+
+.form-input:focus, .form-select:focus {
+    border-color: var(--cyan-main);
+    box-shadow: 0 0 8px var(--cyan-glow);
+}
+
+.flash-alerts {
+    margin-bottom: 12px;
+}
+
+.alert {
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+}
+
+.alert-success { background: rgba(34, 197, 94, 0.2); border: 1px solid var(--success-green); color: #4ade80; }
+.alert-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid var(--danger-red); color: #f87171; }
+.alert-info { background: rgba(0, 229, 255, 0.2); border: 1px solid var(--cyan-main); color: var(--cyan-main); }
